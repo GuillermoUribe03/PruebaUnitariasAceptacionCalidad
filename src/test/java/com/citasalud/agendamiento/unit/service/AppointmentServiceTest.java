@@ -89,6 +89,27 @@ class AppointmentServiceTest {
     }
 
     @Test
+    void scheduleAppointment_DatabaseError() {
+
+        // Arrange
+        when(availableSlotInstanceRepositoryPort.findById(slotId))
+                .thenReturn(Optional.of(availableSlot));
+
+        when(appointmentRepositoryPort.save(any(Appointment.class)))
+                .thenThrow(new RuntimeException("Database error"));
+
+        // Act & Assert
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            appointmentService.scheduleAppointment(slotId, affiliateId);
+        });
+
+        assertEquals("Database error", exception.getMessage());
+
+        verify(appointmentRepositoryPort).save(any(Appointment.class));
+        verify(availableSlotInstanceRepositoryPort).save(any());
+    }
+
+    @Test
     void scheduleAppointment_SlotNotFound() {
         when(availableSlotInstanceRepositoryPort.findById(slotId)).thenReturn(Optional.empty());
 
